@@ -1,0 +1,10 @@
+{
+  "kinh_doanh_nho": {
+    "ban_hang_online": "Lợi nhuận = Doanh thu - (Giá vốn + Phí ship + Quảng cáo)",
+    "freelance": "Thu nhập = Số giờ x 50,000 - 100,000 VND/giờ"
+  },
+  "dau_tu": {
+    "chung_khoan": "P/E < 12 là rẻ, P/E > 20 là đắt",
+    "vang": "Chênh lệch mua - bán < 200,000 VND/chỉ"
+  }
+}
