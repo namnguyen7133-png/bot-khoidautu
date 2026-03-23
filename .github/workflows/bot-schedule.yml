@@ -2,7 +2,6 @@ name: Bot Đầu Tư - Chạy Hàng Ngày
 
 on:
   schedule:
-    # Chạy lúc 7h, 12h, 19h hàng ngày (giờ Việt Nam)
     - cron: '0 0,5,12 * * *'
   workflow_dispatch:
 
@@ -12,10 +11,10 @@ jobs:
     
     steps:
       - name: Lấy code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
       
       - name: Cài Python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v5
         with:
           python-version: '3.10'
       
@@ -30,9 +29,10 @@ jobs:
           python khoinghiep.py
       
       - name: Lưu kết quả
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: ket-qua
           path: |
             portfolio.json
             *.csv
+          retention-days: 30
