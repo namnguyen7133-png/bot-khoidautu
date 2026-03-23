@@ -1,0 +1,38 @@
+name: Bot Đầu Tư - Chạy Hàng Ngày
+
+on:
+  schedule:
+    # Chạy lúc 7h, 12h, 19h hàng ngày (giờ Việt Nam)
+    - cron: '0 0,5,12 * * *'
+  workflow_dispatch:
+
+jobs:
+  run-bot:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Lấy code
+        uses: actions/checkout@v3
+      
+      - name: Cài Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+      
+      - name: Cài thư viện
+        run: |
+          pip install feedparser google-generativeai
+      
+      - name: Chạy bot
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python khoinghiep.py
+      
+      - name: Lưu kết quả
+        uses: actions/upload-artifact@v3
+        with:
+          name: ket-qua
+          path: |
+            portfolio.json
+            *.csv
