@@ -3,60 +3,266 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Đọc văn bản - bot-khoidautu</title>
+  <title>Tìm kiếm & Nghe đọc - bot-khoidautu</title>
   <style>
     :root {
-      --bg: #0d1117; --card: #161b22; --border: #30363d;
-      --text: #e6edf3; --muted: #8b949e; --accent: #58a6ff;
-      --green: #238636; --green-hover: #2ea043;
-      --highlight: #f2cc60; --highlight-bg: rgba(242, 204, 96, 0.25);
+      --bg: #0d1117;
+      --card: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #58a6ff;
+      --green: #238636;
+      --green-hover: #2ea043;
+      --highlight: #f2cc60;
+      --highlight-bg: rgba(242, 204, 96, 0.25);
       --reading-bg: rgba(88, 166, 255, 0.22);
     }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.65; }
-    .container { max-width: 960px; margin: 0 auto; padding: 20px 16px 80px; }
-    header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 14px; }
-    header h1 { margin: 0 0 4px; font-size: 1.35rem; color: var(--accent); }
-    header p { margin: 0; color: var(--muted); font-size: 0.88rem; }
-    .edge-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-    .btn { padding: 8px 13px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 0.88rem; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 20px 16px 80px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+    }
+    header h1 {
+      margin: 0 0 4px;
+      font-size: 1.35rem;
+      color: var(--accent);
+    }
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    .edge-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      padding: 8px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.88rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
     .btn:hover { border-color: var(--accent); color: var(--accent); }
-    .btn-edge { background: #0078d4; border-color: #0078d4; color: #fff; font-weight: 600; }
+    .btn.active-mode {
+      border-color: var(--accent);
+      background: rgba(88, 166, 255, 0.16);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .btn-edge {
+      background: #0078d4;
+      border-color: #0078d4;
+      color: #fff;
+      font-weight: 600;
+    }
     .btn-edge:hover { background: #106ebe; color: #fff; }
-    .btn-primary { background: var(--green); border-color: rgba(240, 246, 252, 0.1); color: #fff; font-weight: 600; }
+    .btn-primary {
+      background: var(--green);
+      border-color: rgba(240, 246, 252, 0.1);
+      color: #fff;
+      font-weight: 600;
+    }
     .btn-primary:hover { background: var(--green-hover); color: #fff; }
-    .guide-box { display: none; background: rgba(0, 120, 212, 0.12); border: 1px solid #0078d4; border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; font-size: 0.88rem; }
+
+    .guide-box {
+      display: none;
+      background: rgba(0, 120, 212, 0.12);
+      border: 1px solid #0078d4;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 0.88rem;
+    }
     .guide-box.show { display: block; }
-    .search-box { position: sticky; top: 0; z-index: 10; background: var(--bg); padding: 12px 0; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
-    .input-row { display: flex; gap: 8px; flex-wrap: wrap; }
-    input[type="text"] { flex: 1; min-width: 220px; padding: 11px 14px; font-size: 1rem; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); outline: none; }
+
+    .mode-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .mode-label {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+
+    .search-box {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--bg);
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .input-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    input[type="text"] {
+      flex: 1;
+      min-width: 220px;
+      padding: 11px 14px;
+      font-size: 1rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      outline: none;
+    }
     input[type="text"]:focus { border-color: var(--accent); }
-    .options { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 8px; font-size: 0.86rem; color: var(--muted); }
-    .options label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
-    .tts-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--border); padding: 10px 14px; border-radius: 10px; margin-bottom: 14px; }
-    select { background: var(--bg); color: var(--text); border: 1px solid var(--border); padding: 6px 10px; border-radius: 6px; font-size: 0.85rem; max-width: 240px; }
-    .status { font-size: 0.86rem; color: var(--muted); margin-bottom: 12px; }
-    .file-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
-    .file-badge { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 4px 10px; border-radius: 20px; font-size: 0.82rem; cursor: pointer; }
-    .file-badge:hover, .file-badge.active { border-color: var(--accent); color: var(--accent); }
-    .result-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; }
-    .result-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); gap: 8px; }
-    .result-title { font-weight: 600; color: var(--accent); text-decoration: none; word-break: break-word; }
+    .options {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+    .options label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .tts-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+    select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      max-width: 240px;
+    }
+    .status {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .file-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+    .file-badge {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .file-badge:hover, .file-badge.active {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .result-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      gap: 8px;
+    }
+    .result-title {
+      font-weight: 600;
+      color: var(--accent);
+      text-decoration: none;
+      word-break: break-word;
+    }
     .result-title:hover { text-decoration: underline; }
-    .match-count { font-size: 0.8rem; color: var(--muted); }
-    .snippet { font-size: 0.96rem; padding: 6px 8px; border-radius: 6px; border-bottom: 1px dashed #262c34; white-space: pre-wrap; word-break: break-word; cursor: pointer; }
-    .snippet.reading { background: var(--reading-bg); border-left: 3px solid var(--accent); }
+    .match-count {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .snippet {
+      font-size: 0.96rem;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border-bottom: 1px dashed #262c34;
+      white-space: pre-wrap;
+      word-break: break-word;
+      cursor: pointer;
+    }
+    .snippet.reading {
+      background: var(--reading-bg);
+      border-left: 3px solid var(--accent);
+    }
     .snippet:last-child { border-bottom: none; }
-    .line-num { color: var(--muted); font-size: 0.8rem; margin-right: 8px; user-select: none; }
-    mark { background: var(--highlight-bg); color: var(--highlight); padding: 0 2px; border-radius: 3px; font-weight: 600; }
+    .line-num {
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin-right: 8px;
+      user-select: none;
+    }
+    mark {
+      background: var(--highlight-bg);
+      color: var(--highlight);
+      padding: 0 2px;
+      border-radius: 3px;
+      font-weight: 600;
+    }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
       <div>
-        <h1>Đọc văn bản: bot-khoidautu</h1>
-        <p>Kho của <strong>namnguyen7133-png</strong> — Tự động lọc file TXT/HTML.</p>
+        <h1>Tra cứu & Nghe đọc: bot-khoidautu</h1>
+        <p>Kho của <strong>namnguyen7133-png</strong> — Đọc riêng .TXT hoặc lọc sạch chữ từ .HTML.</p>
       </div>
       <div class="edge-actions">
         <button class="btn btn-edge" id="openEdgePcBtn" type="button">💻 Mở Edge (Máy tính)</button>
@@ -65,9 +271,16 @@
     </header>
 
     <div class="guide-box" id="guideBox">
-      <strong>Hướng dẫn Đọc to:</strong><br/>
+      <strong>Hướng dẫn bật Đọc to (Voice Aloud) trên Edge:</strong><br/>
       • <strong>Máy tính:</strong> Nhấn <code>Ctrl + Shift + U</code> hoặc bấm biểu tượng chữ <b>A</b> có sóng âm ở thanh địa chỉ.<br/>
-      • <strong>Điện thoại:</strong> Link đã được sao chép. Mở bằng Microsoft Edge; bấm <b>Menu (☰ / ...)</b> → chọn <b>Đọc to (Read aloud)</b>.
+      • <strong>Điện thoại:</strong> Link đã được sao chép & thử mở bằng Microsoft Edge; bấm <b>Menu (☰ / ...)</b> ở thanh dưới → chọn <b>Đọc to (Read aloud)</b>.
+    </div>
+
+    <div class="mode-bar">
+      <span class="mode-label">Nguồn đọc:</span>
+      <button class="btn active-mode" id="modeAllBtn" type="button">Tất cả (.TXT + .HTML sạch)</button>
+      <button class="btn" id="modeTxtBtn" type="button">Chỉ file .TXT</button>
+      <button class="btn" id="modeHtmlBtn" type="button">Chỉ file .HTML (lọc chữ)</button>
     </div>
 
     <div class="tts-bar">
@@ -85,16 +298,16 @@
 
     <div class="search-box">
       <div class="input-row">
-        <input type="text" id="searchInput" placeholder="Nhập từ khóa cần tìm..." autocomplete="off" />
+        <input type="text" id="searchInput" placeholder="Nhập từ khóa hoặc ký tự cần tìm..." autocomplete="off" />
         <button class="btn" id="clearBtn" type="button">Xóa</button>
       </div>
       <div class="options">
-        <label><input type="checkbox" id="ignoreAccents" checked /> Không phân biệt dấu</label>
-        <label><input type="checkbox" id="caseSensitive" /> Phân biệt HOA/thường</label>
+        <label><input type="checkbox" id="ignoreAccents" checked /> Tìm không phân biệt dấu tiếng Việt</label>
+        <label><input type="checkbox" id="caseSensitive" /> Phân biệt chữ HOA / thường</label>
       </div>
     </div>
 
-    <div class="status" id="status">Đang tải danh sách tệp...</div>
+    <div class="status" id="status">Đang tải danh sách tệp từ GitHub...</div>
     <div class="file-list" id="fileList"></div>
     <div id="results"></div>
   </div>
@@ -103,9 +316,7 @@
     const OWNER = "namnguyen7133-png";
     const REPO = "bot-khoidautu";
     const BRANCH = "main";
-    // Chỉ cho phép các đuôi file văn bản này
-    const ALLOWED_EXTENSIONS = [".txt", ".html"];
-    const IGNORE_FILES = new Set(["index.html", "README.md", ".gitignore", ".json"]);
+    const IGNORE_FILES = new Set(["index.html", "README.md", ".gitignore"]);
 
     const searchInput = document.getElementById("searchInput");
     const ignoreAccentsEl = document.getElementById("ignoreAccents");
@@ -115,6 +326,10 @@
     const resultsEl = document.getElementById("results");
     const clearBtn = document.getElementById("clearBtn");
     const guideBox = document.getElementById("guideBox");
+
+    const modeAllBtn = document.getElementById("modeAllBtn");
+    const modeTxtBtn = document.getElementById("modeTxtBtn");
+    const modeHtmlBtn = document.getElementById("modeHtmlBtn");
 
     const openEdgePcBtn = document.getElementById("openEdgePcBtn");
     const openEdgeMobileBtn = document.getElementById("openEdgeMobileBtn");
@@ -140,7 +355,8 @@
       }
     };
 
-    let docs = [];
+    let allDocs = [];
+    let sourceMode = "all"; // "all" | "txt" | "html"
     let selectedFile = null;
     let voices = [];
     let isReading = false;
@@ -169,6 +385,73 @@
     function escapeHtml(str) {
       return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     }
+
+    function normalizeBlankLines(lines) {
+      const cleaned = [];
+      let prevBlank = false;
+      for (const rawLine of lines) {
+        const line = rawLine.replace(/\u00a0/g, " ").trimEnd();
+        if (!line.trim()) {
+          if (!prevBlank) {
+            cleaned.push("");
+            prevBlank = true;
+          }
+        } else {
+          cleaned.push(line);
+          prevBlank = false;
+        }
+      }
+      while (cleaned.length && !cleaned[0].trim()) cleaned.shift();
+      while (cleaned.length && !cleaned[cleaned.length - 1].trim()) cleaned.pop();
+      return cleaned;
+    }
+
+    function formatPlainTxt(rawText) {
+      const lines = rawText.replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n");
+      return normalizeBlankLines(lines);
+    }
+
+    function extractTextFromHtml(rawHtml) {
+      const parser = new DOMParser();
+      const parsed = parser.parseFromString(rawHtml, "text/html");
+      parsed.querySelectorAll("script, style, noscript, svg, template").forEach(el => el.remove());
+
+      const bodyText = (parsed.body && (parsed.body.innerText || parsed.body.textContent)) || "";
+      const lines = bodyText.replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n");
+      return normalizeBlankLines(lines);
+    }
+
+    function getActiveDocs() {
+      if (sourceMode === "txt") {
+        return allDocs.filter(d => d.kind === "txt");
+      }
+      if (sourceMode === "html") {
+        return allDocs.filter(d => d.kind === "html");
+      }
+      return allDocs;
+    }
+
+    function setSourceMode(mode) {
+      stopReading();
+      sourceMode = mode;
+      selectedFile = null;
+
+      modeAllBtn.classList.toggle("active-mode", mode === "all");
+      modeTxtBtn.classList.toggle("active-mode", mode === "txt");
+      modeHtmlBtn.classList.toggle("active-mode", mode === "html");
+
+      const docs = getActiveDocs();
+      if (docs.length > 0) selectedFile = docs[0].name;
+
+      const modeText = mode === "txt" ? "chế độ chỉ .TXT" : mode === "html" ? "chế độ chỉ .HTML (đã lọc mã)" : "chế độ tất cả";
+      statusEl.textContent = `Đang hiển thị ${docs.length} tệp (${modeText}).`;
+      renderFileBadges();
+      renderResults();
+    }
+
+    modeAllBtn.onclick = () => setSourceMode("all");
+    modeTxtBtn.onclick = () => setSourceMode("txt");
+    modeHtmlBtn.onclick = () => setSourceMode("html");
 
     function highlightText(line, query, ignoreAccents, caseSensitive) {
       if (!query) return escapeHtml(line);
@@ -199,28 +482,35 @@
         if (!res.ok) throw new Error("Không thể tải cây thư mục từ GitHub API.");
         const data = await res.json();
 
-        // Lọc chỉ lấy file .txt và .html, bỏ qua các file trong danh sách IGNORE_FILES
-        const files = (data.tree || []).filter(
-          item => item.type === "blob" && 
-                  !IGNORE_FILES.has(item.path) &&
-                  ALLOWED_EXTENSIONS.some(ext => item.path.toLowerCase().endsWith(ext))
-        );
+        const files = (data.tree || []).filter(item => {
+          if (item.type !== "blob" || IGNORE_FILES.has(item.path)) return false;
+          const lower = item.path.toLowerCase();
+          return lower.endsWith(".txt") || lower.endsWith(".html") || lower.endsWith(".htm");
+        });
 
-        statusEl.textContent = `Đang tải ${files.length} tệp văn bản...`;
+        statusEl.textContent = `Đang tải ${files.length} tệp (.txt và .html)...`;
 
-        docs = await Promise.all(
+        allDocs = await Promise.all(
           files.map(async f => {
             const encoded = encodeURIComponent(f.path).replace(/%2F/g, "/");
             const rawUrl = `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}/${encoded}`;
             const htmlUrl = `https://github.com/${OWNER}/${REPO}/blob/${BRANCH}/${encoded}`;
             const textRes = await fetch(rawUrl);
-            const text = textRes.ok ? await textRes.text() : "";
-            return { name: f.path, htmlUrl, lines: text.split(/\r?\n/) };
+            const rawContent = textRes.ok ? await textRes.text() : "";
+            const isHtml = f.path.toLowerCase().endsWith(".html") || f.path.toLowerCase().endsWith(".htm");
+            const lines = isHtml ? extractTextFromHtml(rawContent) : formatPlainTxt(rawContent);
+            return {
+              name: f.path,
+              kind: isHtml ? "html" : "txt",
+              htmlUrl,
+              lines
+            };
           })
         );
 
+        const docs = getActiveDocs();
         if (docs.length > 0) selectedFile = docs[0].name;
-        statusEl.textContent = `Đã tải xong ${docs.length} tệp. Nhập từ khóa để tìm kiếm.`;
+        statusEl.textContent = `Đã tải xong ${allDocs.length} tệp. Chọn chế độ .TXT hoặc .HTML hoặc nhập từ khóa để tìm.`;
         renderFileBadges();
         renderResults();
       } catch (err) {
@@ -229,11 +519,17 @@
     }
 
     function renderFileBadges() {
+      const docs = getActiveDocs();
       fileListEl.innerHTML = "";
       const allBtn = document.createElement("span");
       allBtn.className = "file-badge" + (selectedFile === null ? " active" : "");
       allBtn.textContent = `Tất cả (${docs.length})`;
-      allBtn.onclick = () => { selectedFile = null; renderFileBadges(); renderResults(); };
+      allBtn.onclick = () => {
+        stopReading();
+        selectedFile = null;
+        renderFileBadges();
+        renderResults();
+      };
       fileListEl.appendChild(allBtn);
 
       docs.forEach(doc => {
@@ -251,6 +547,7 @@
     }
 
     function renderResults() {
+      const docs = getActiveDocs();
       const rawQuery = searchInput.value.trim();
       const ignoreAccents = ignoreAccentsEl.checked;
       const caseSensitive = caseSensitiveEl.checked;
@@ -259,11 +556,12 @@
       if (!rawQuery) {
         if (selectedFile && targetDocs.length) {
           const doc = targetDocs[0];
+          const tagLabel = doc.kind === "html" ? "HTML đã lọc mã" : "TXT thuần";
           resultsEl.innerHTML = `
             <div class="result-card">
               <div class="result-header">
                 <a class="result-title" href="${doc.htmlUrl}" target="_blank">${escapeHtml(doc.name)}</a>
-                <span class="match-count">${doc.lines.length} dòng</span>
+                <span class="match-count">${tagLabel} • ${doc.lines.length} dòng</span>
               </div>
               ${doc.lines.map((line, idx) =>
                 `<div class="snippet"><span class="line-num">${idx + 1}</span>${escapeHtml(line)}</div>`
@@ -295,11 +593,12 @@
         if (matchedLines.length > 0) {
           matchedFiles++;
           totalMatches += matchedLines.length;
+          const tagLabel = doc.kind === "html" ? "HTML đã lọc mã" : "TXT thuần";
           html += `
             <div class="result-card">
               <div class="result-header">
                 <a class="result-title" href="${doc.htmlUrl}" target="_blank">${escapeHtml(doc.name)}</a>
-                <span class="match-count">${matchedLines.length} dòng khớp</span>
+                <span class="match-count">${tagLabel} • ${matchedLines.length} dòng khớp</span>
               </div>
               ${matchedLines.map(m =>
                 `<div class="snippet"><span class="line-num">#${m.lineNum}</span>${highlightText(m.text, rawQuery, ignoreAccents, caseSensitive)}</div>`
